@@ -1,0 +1,1060 @@
+/* ============================================================================
+ * 《万象仙图》V6 · 馆藏清朗古韵与宋刻孤本（Carbon High 毒舌复审精修版）
+ * - 彻底替换 ZCOOL XiaoWei，消除“回/器/菜/售”糊黑块
+ * - 所有 SVG 位移滤镜严格剥离至 ::before 背景层，文字 100% 锐利可读
+ * - 正统宋代宣和装手卷（窄天地绫 + 左右隔水锦栏 + 骑缝印 + 卷筒切线舒展光影）
+ * - 物理自洽的宋刻孤本（函套书垫 + 中缝黑口双鱼尾版心 + 3D 翻页覆盖中缝 + 博古图连栏）
+ * - 沁玉如意牌嵌金丝玉铭格（零玉贴黄纸）
+ * ============================================================================ */
+:root {
+  /* Luminous Clear-Xianxia Song Antique Palette (清朗古宣，去焦黑脏边) */
+  --paper-hi: #efe1bf;
+  --paper-mid: #e3cfa3;
+  --paper-aged: #cfb17b;
+  --paper-burn: #b08b52;
+
+  --ink-black: #1e1913;       /* 陈年松烟墨 */
+  --ink-mid: #3c3226;         /* 雕版旧墨 */
+  --ink-soft: #63533c;        /* 淡赭批注墨 */
+  --ink-cinnabar: #96261c;    /* 矿石朱砂 */
+  --ink-verdigris: #185447;   /* 石绿青墨 */
+
+  --bronze-hi: #e8c67c;
+  --bronze-mid: #ad8032;
+  --bronze-deep: #543710;
+  --tassel-red: #8e261d;
+
+  /* Crisp Song/Kai/Calligraphy Typography — ZERO collapsed glyphs! */
+  --font-calli: "Ma Shan Zheng", "STXingkai", "STKaiti", "KaiTi", serif;
+  --font-kai: "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", serif;
+  --font-song: "Noto Serif SC", "STZhongsong", "STSong", "SimSun", serif;
+
+  /* Real Repository Assets */
+  --img-peaks: url("assets/JadeLake_Peaks.png");
+  --img-court: url("assets/JadeLake_JadeGearSet2.png");
+  --img-boss: url("assets/JadeLake_SpriteBoss.png");
+  --img-bridge: url("assets/ClearLight_SkyBridge-Hall.png");
+  --img-gear: url("assets/JadeCollection_Collection_48.png");
+  --img-stats: url("assets/JadeProgression_Stats.png");
+  --img-chest: url("assets/JadeProgression_Chest.png");
+  --frame-common: url("assets/JadeProgression_Frame_Common.png");
+  --frame-rare: url("assets/JadeProgression_Frame_Rare.png");
+  --frame-epic: url("assets/JadeProgression_Frame_Epic.png");
+  --frame-legendary: url("assets/JadeProgression_Frame_Legendary.png");
+  --frame-evolved: url("assets/JadeProgression_Frame_Evolved.png");
+
+  /* Fallback textures before textures.js injects canvas patinas */
+  --tex-xuan: radial-gradient(ellipse at 50% 45%, #ede0be, #d7be8c);
+  --tex-book: radial-gradient(ellipse at 50% 45%, #ecddba, #cfb17d);
+  --tex-brocade-teal: linear-gradient(180deg, #25403e, #162a2a);
+  --tex-brocade-ochre: linear-gradient(180deg, #6d4d22, #4b3314);
+  --tex-brocade-indigo: linear-gradient(180deg, #1d2f37, #111e24);
+  --tex-brocade-ivory: linear-gradient(180deg, #cdb689, #b59966);
+  --tex-jade: radial-gradient(circle at 38% 30%, #5a8c80, #1b3835);
+
+  --gold-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cpolygon points='22,26 27,25 25,30' fill='rgba(214,160,52,0.34)'/%3E%3Cpolygon points='118,22 123,24 119,27' fill='rgba(244,208,118,0.38)'/%3E%3Cpolygon points='180,92 186,90 184,95' fill='rgba(196,142,42,0.32)'/%3E%3Cpolygon points='54,158 59,155 57,161' fill='rgba(236,192,98,0.34)'/%3E%3Crect x='94' y='112' width='2.6' height='2.6' transform='rotate(32 94 112)' fill='rgba(246,214,128,0.40)'/%3E%3C/svg%3E");
+  --ink-shanshui: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='220' viewBox='0 0 760 220'%3E%3Cpath d='M0,220 L0,152 Q68,104 134,140 Q218,52 308,118 Q382,82 442,38 Q526,108 614,70 Q688,116 760,94 L760,220 Z' fill='rgba(44,36,24,0.08)'/%3E%3Cpath d='M0,220 L0,178 Q104,128 214,162 Q334,104 454,150 Q574,116 686,150 L760,138 L760,220 Z' fill='rgba(44,36,24,0.07)'/%3E%3Cpath d='M36,148 Q154,126 268,144 Q372,158 486,136 Q596,122 724,146' fill='none' stroke='rgba(237,224,190,0.52)' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #0a0c0b;
+  color: #ebdbb8;
+  font-family: var(--font-song);
+  user-select: none;
+  overflow-x: hidden;
+}
+
+/* ===== Studio Preview Toolbar ===== */
+.studio-bar {
+  position: sticky; top: 0; z-index: 600;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: rgba(12, 15, 14, 0.97);
+  border-bottom: 1px solid rgba(182, 138, 66, 0.34);
+  backdrop-filter: blur(8px);
+}
+.studio-brand { font-family: var(--font-calli); font-size: 21px; color: var(--bronze-hi); letter-spacing: 0.08em; margin-right: 4px; white-space: nowrap; }
+.studio-tabs { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+.studio-tab {
+  border: none; border-bottom: 2px solid transparent; background: transparent; color: #9c927e;
+  font-family: var(--font-song); font-size: 13px; padding: 5px 9px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.studio-tab:hover { color: #f0dfbc; }
+.studio-tab.active { color: var(--bronze-hi); border-bottom-color: var(--ink-cinnabar); background: linear-gradient(180deg, transparent, rgba(148, 38, 28, 0.22)); }
+.studio-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mini-pill {
+  border: 1px solid rgba(182, 138, 66, 0.34); background: rgba(22, 27, 25, 0.88);
+  color: #e4cfa6; font-family: var(--font-song); font-size: 11.5px; padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.mini-pill.on { border-color: #6cc9b2; color: #7ee3c9; }
+
+/* ===== Fixed 1600x900 Logical Stage ===== */
+.stage-wrap { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 24px; }
+.viewport-shell {
+  position: relative;
+  width: min(1440px, calc(100vw - 28px), calc((100vh - 106px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden; background: #0c1211;
+  box-shadow: 0 32px 92px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(182, 138, 66, 0.3);
+}
+.ui-canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: top left; overflow: hidden; }
+.viewport-backdrop { position: absolute; inset: 0; background-size: cover; background-position: center; transition: background-image 0.25s ease; }
+.viewport-backdrop.bg-peaks { background-image: var(--img-peaks); image-rendering: pixelated; }
+.viewport-backdrop.bg-court { background-image: var(--img-court); }
+.viewport-backdrop.bg-boss { background-image: var(--img-boss); }
+.viewport-backdrop.bg-bridge { background-image: var(--img-bridge); }
+.viewport-backdrop.crop-clean { transform: scale(1.42); transform-origin: 50% 54%; }
+
+/* Clean minimal top-right corner vignette fallback when clean-crop is on */
+.legacy-mask { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.legacy-mask.off { opacity: 0; }
+.legacy-mask .m { position: absolute; }
+.legacy-mask .m-tl { left: 0; top: 0; width: 28%; height: 22%; background: radial-gradient(ellipse at 0 0, rgba(10,16,15,0.42) 0%, transparent 72%); }
+.legacy-mask .m-tc { left: 28%; top: 0; width: 44%; height: 18%; background: radial-gradient(ellipse at 50% 0, rgba(10,16,15,0.34) 0%, transparent 74%); }
+.legacy-mask .m-tr { right: 0; top: 0; width: 24%; height: 26%; background: radial-gradient(ellipse at 100% 0, rgba(10,16,15,0.44) 0%, transparent 72%); }
+.legacy-mask .m-bl { left: 0; bottom: 0; width: 40%; height: 18%; background: radial-gradient(ellipse at 0 100%, rgba(10,16,15,0.38) 0%, transparent 74%); }
+.legacy-mask .m-br { right: 0; bottom: 0; width: 28%; height: 12%; background: radial-gradient(ellipse at 100% 100%, rgba(10,16,15,0.36) 0%, transparent 74%); }
+
+.screen { position: absolute; inset: 0; display: none; }
+.screen.active { display: block; }
+.modal-scrim {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 48%, rgba(18, 16, 12, 0.42), rgba(6, 9, 8, 0.80));
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ===== Exact Integer Pixel Sprite Icons (24px / 48px) ===== */
+.gear-ico { display: block; background-image: var(--img-gear); background-size: 288px 192px; background-repeat: no-repeat; image-rendering: pixelated; flex-shrink: 0; }
+.gear-ico.s48 { width: 48px; height: 48px; }
+.gear-ico.s24 { width: 24px; height: 24px; background-size: 144px 96px; }
+.stat-ico { display: block; background-image: var(--img-stats); background-size: 96px 72px; background-repeat: no-repeat; image-rendering: pixelated; flex-shrink: 0; }
+.stat-ico.s48 { width: 48px; height: 48px; background-size: 192px 144px; }
+.stat-ico.s24 { width: 24px; height: 24px; }
+
+/* ===== Luminous Song Antique Xuan Surfaces (NO charred dark toast edges!) ===== */
+.aged-xuan {
+  background-image:
+    radial-gradient(ellipse at 50% 44%, rgba(255, 248, 228, 0.24) 0%, rgba(186, 146, 82, 0.04) 68%, rgba(116, 76, 26, 0.18) 100%),
+    var(--tex-xuan);
+  background-size: 100% 100%, 512px 512px;
+  color: var(--ink-black);
+}
+.aged-xuan-shanshui {
+  background-image:
+    var(--ink-shanshui),
+    radial-gradient(ellipse at 50% 44%, rgba(255, 248, 228, 0.22) 0%, rgba(186, 146, 82, 0.04) 68%, rgba(110, 72, 24, 0.20) 100%),
+    var(--tex-xuan);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: bottom center, center, 0 0;
+  background-size: 100% auto, 100% 100%, 512px 512px;
+  color: var(--ink-black);
+}
+
+/* ===== Crisp Stone-Chipped Seals (isolation + ::before z-index:-1 so glyphs ALWAYS sit on top!) ===== */
+.stone-seal {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-song); font-weight: 700;
+  letter-spacing: 0.12em; line-height: 1.04;
+  isolation: isolate; z-index: 2;
+}
+.stone-seal::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 3px;
+  filter: url(#stoneSeal);
+}
+.stone-seal.baiwen { color: #f6ead0; text-shadow: 0 1px 1px rgba(42, 6, 4, 0.45); }
+.stone-seal.baiwen::before {
+  background: radial-gradient(circle at 36% 30%, #b42f24, #891e16 74%, #62120c);
+  box-shadow: inset 0 0 6px rgba(48, 8, 4, 0.56);
+}
+.stone-seal.zhuwen { color: #96241b; }
+.stone-seal.zhuwen::before {
+  background: rgba(242, 228, 196, 0.52);
+  box-shadow: inset 0 0 0 2.2px #96241b;
+}
+#scr-menu .stone-seal.zhuwen { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.62)); }
+#scr-menu .stone-seal.zhuwen::before { background: rgba(242, 228, 196, 0.90); }
+/* Straddling Collector's Seal across brocade-to-paper mounting seam (骑缝鉴藏朱印) */
+.straddle-seal {
+  position: absolute; pointer-events: none; z-index: 12;
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-song); font-weight: 600; font-size: 11px; line-height: 1.05; letter-spacing: 0.08em;
+  padding: 5px 3.5px; color: #94231a; opacity: 0.78;
+}
+.straddle-seal::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px;
+  background: rgba(238, 222, 188, 0.24);
+  box-shadow: inset 0 0 0 1.6px rgba(148, 35, 26, 0.85);
+  filter: url(#stoneSeal);
+}
+
+/* Hand-Torn Deckle-Edge Xuan Slip Button (text 100% crisp, nowrap, zero orphan wrap!) */
+.torn-btn-wrap {
+  display: inline-block; position: relative;
+  filter: drop-shadow(0 6px 12px rgba(10, 6, 2, 0.46));
+  transition: transform 0.18s cubic-bezier(.2,.8,.2,1), filter 0.18s ease;
+}
+.torn-btn-wrap:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 8px 16px rgba(212, 162, 72, 0.44));
+}
+.torn-btn {
+  position: relative; border: none; cursor: pointer;
+  font-family: var(--font-kai); font-weight: 600; letter-spacing: 0.16em;
+  padding: 11px 30px; background: transparent; color: var(--ink-black);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  white-space: nowrap;
+}
+.torn-btn .paper-bg {
+  position: absolute; inset: 0; z-index: 0;
+  filter: url(#tornPaper);
+  background-image: var(--tex-xuan);
+  background-size: 320px 320px;
+  box-shadow: inset 0 0 14px rgba(104, 64, 20, 0.34);
+}
+.torn-btn.imperial .paper-bg {
+  background-image: var(--gold-leaf), linear-gradient(168deg, rgba(244, 218, 152, 0.76), rgba(196, 144, 54, 0.86)), var(--tex-xuan);
+  box-shadow: inset 0 0 16px rgba(104, 54, 12, 0.40);
+}
+.torn-btn.jade .paper-bg {
+  background-image: linear-gradient(175deg, rgba(28, 56, 52, 0.74), rgba(12, 28, 28, 0.88)), var(--tex-jade);
+  box-shadow: inset 0 0 12px rgba(214, 168, 78, 0.22);
+}
+.torn-btn.jade { color: #ece0be; }
+.torn-btn.imperial { color: #46130b; }
+.torn-btn > span.lbl { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.torn-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.key-chip {
+  font-family: var(--font-song); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  padding: 1px 6px; border-radius: 2px;
+  color: #6b3810; background: rgba(107, 56, 16, 0.12);
+}
+
+/* Song Woodblock Cinnabar Seal-Stamp Action Button (雕版朱笔铃印签 — blends natively into books & scrolls!) */
+.seal-action {
+  position: relative; border: none; cursor: pointer; background: transparent;
+  font-family: var(--font-song); font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  padding: 3px 10px; color: var(--ink-black);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  white-space: nowrap; transition: transform 0.14s ease, color 0.14s ease;
+}
+.seal-action::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 2px;
+  background: rgba(235, 218, 182, 0.45);
+  box-shadow: inset 0 0 0 1.2px rgba(114, 76, 30, 0.56);
+  filter: url(#inkRough);
+  transition: all 0.14s ease;
+}
+.seal-action > span { position: relative; z-index: 2; }
+.seal-action:hover { color: var(--ink-cinnabar); transform: translateY(-1px); }
+.seal-action:hover::before { background: rgba(246, 232, 198, 0.78); box-shadow: inset 0 0 0 1.4px var(--ink-cinnabar); }
+.seal-action.cinnabar { color: var(--ink-cinnabar); }
+.seal-action.cinnabar::before { background: rgba(150, 38, 28, 0.08); box-shadow: inset 0 0 0 1.3px rgba(150, 38, 28, 0.72); }
+.seal-action.gold { color: #46170b; }
+.seal-action.gold::before { background: linear-gradient(175deg, rgba(244, 212, 134, 0.82), rgba(206, 152, 54, 0.78)); box-shadow: inset 0 0 0 1.2px rgba(126, 78, 16, 0.72); }
+.seal-action.jade { color: #f0e4c4; }
+.seal-action.jade::before { background: rgba(24, 58, 54, 0.92); box-shadow: inset 0 0 0 1.2px rgba(182, 144, 72, 0.65); }
+.seal-action:disabled { opacity: 0.34; cursor: not-allowed; transform: none; }
+
+/* Carved Antique Jade Begonia Medallion */
+.begonia-slot {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.16s ease;
+}
+.begonia-slot:hover { transform: translateY(-4px); }
+.begonia-slot svg.bg-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.begonia-slot .ico-host { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
+.begonia-slot.glow-max { animation: maxBreath 2.5s ease-in-out infinite; }
+.begonia-slot.glow-evo { animation: evoBreath 2.7s ease-in-out infinite; }
+@keyframes maxBreath {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 6px rgba(216, 164, 62, 0.44)); }
+  50% { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 15px rgba(244, 206, 114, 0.88)); }
+}
+@keyframes evoBreath {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 7px rgba(72, 198, 176, 0.52)); }
+  50% { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 16px rgba(235, 196, 112, 0.85)); }
+}
+
+/* Hanging Layered Silk Tassel */
+.tassel-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: top center; pointer-events: none;
+  filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.54));
+}
+.tassel-wrap.gentle { animation: sway 4.8s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+
+/* Carved Spotted-Bamboo Flute Volume Slider (湘妃竹玉笛 + 末端微穗) */
+.bamboo-flute { position: relative; width: 220px; height: 24px; display: flex; align-items: center; }
+.bamboo-flute svg.flute-body { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+input[type="range"].flute-range {
+  -webkit-appearance: none; appearance: none; position: relative; z-index: 2;
+  width: 100%; height: 20px; background: transparent; outline: none; cursor: pointer; margin: 0;
+}
+input[type="range"].flute-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f4ecd2, #7bb2a3 50%, #264843 92%);
+  border: 1.5px solid #e4c274;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68), 0 0 10px rgba(132, 212, 194, 0.52);
+}
+
+/* ============================================================================
+ * 1. MAIN MENU — Unframed Ink Wash + Suspended Rosewood Rod & Silk Bookmarks
+ * ============================================================================ */
+.menu-atmo {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 46%, rgba(22, 18, 12, 0.54) 0%, rgba(12, 20, 18, 0.22) 44%, transparent 74%),
+    linear-gradient(180deg, rgba(16, 13, 9, 0.28) 0%, transparent 18%, transparent 82%, rgba(12, 13, 10, 0.34) 100%);
+}
+.menu-stage { position: absolute; left: 96px; top: 82px; display: flex; align-items: flex-start; gap: 58px; }
+.menu-title-col { display: flex; flex-direction: column; align-items: center; position: relative; }
+.menu-title-wash {
+  position: absolute; left: -42px; right: -42px; top: -28px; bottom: -28px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(18, 16, 12, 0.42), transparent 72%);
+}
+.menu-title-pair { position: relative; display: flex; align-items: flex-start; gap: 14px; }
+.menu-calli {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-calli); font-size: 102px; line-height: 1.0; letter-spacing: 0.14em;
+  color: #f2e2be; margin: 0;
+  text-shadow: 0 3px 0 rgba(42, 24, 8, 0.85), 0 12px 34px rgba(6, 10, 8, 0.96), 0 0 38px rgba(214, 168, 82, 0.28);
+}
+.menu-sub-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: 12px; }
+.menu-sub-vert {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-kai); font-size: 17px; letter-spacing: 0.34em;
+  color: #e6d2a6; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.94);
+}
+/* Suspended Rosewood Cord-Staff Linking Menu Bookmarks (不再左缘悬空切断！) */
+.menu-nav-col {
+  position: relative; padding-top: 52px; padding-left: 22px;
+  display: flex; flex-direction: column; gap: 16px; width: 316px;
+}
+.menu-cord-spine {
+  position: absolute; left: 4px; top: 120px; bottom: 16px; width: 14px; pointer-events: none;
+}
+.menu-ribbon {
+  position: relative; border: none; cursor: pointer; background: transparent;
+  width: 264px; padding: 11px 28px 11px 18px; text-align: left;
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-kai); font-size: 19px; letter-spacing: 0.16em; color: #f0e2c2;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, 0.92);
+  transition: transform 0.2s cubic-bezier(.2,.8,.2,1), color 0.18s ease;
+  white-space: nowrap;
+}
+/* Silk cord tying each ribbon to the vertical bamboo/rosewood staff */
+.menu-ribbon .tie-knot {
+  position: absolute; left: -16px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 2px; background: linear-gradient(90deg, #9a2a20, #d8b262);
+}
+.menu-ribbon::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background-image: linear-gradient(90deg, rgba(20, 38, 36, 0.90) 0%, rgba(24, 40, 38, 0.68) 68%, rgba(24, 40, 38, 0.16) 92%, transparent 100%), var(--tex-brocade-teal);
+  clip-path: polygon(0% 4%, 98% 0%, 91% 50%, 98% 100%, 0% 96%);
+  filter: url(#tornPaper);
+}
+.menu-ribbon > * { position: relative; z-index: 2; }
+.menu-ribbon:hover { transform: translateX(10px); color: #f8e3a8; }
+.menu-ribbon:hover::before {
+  background-image: linear-gradient(90deg, rgba(126, 34, 25, 0.88) 0%, rgba(74, 30, 18, 0.56) 72%, transparent 100%), var(--tex-brocade-ochre);
+}
+.jade-bead-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 32% 28%, #eef4dc, #7fb0a2 55%, #2b4e48);
+  box-shadow: 0 0 6px rgba(226, 190, 116, 0.5);
+}
+.menu-vol-block {
+  position: relative; padding: 8px 18px 8px 16px; width: 256px;
+  background: radial-gradient(ellipse at 32% 50%, rgba(16, 24, 22, 0.64), transparent 82%);
+}
+.menu-corner-folio {
+  position: absolute; right: 44px; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.menu-corner-folio .txt {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-kai); font-size: 16px; letter-spacing: 0.3em;
+  color: rgba(242, 226, 190, 0.94); text-shadow: 0 2px 10px #000;
+}
+.ink-petal { position: absolute; width: 11px; height: 7px; border-radius: 80% 0 80% 0; background: rgba(255, 206, 214, 0.72); animation: drift 13s linear infinite; pointer-events: none; }
+@keyframes drift { 0% { transform: translate(0,0) rotate(0deg); opacity: 0; } 12% { opacity: 0.82; } 88% { opacity: 0.65; } 100% { transform: translate(-220px, 280px) rotate(320deg); opacity: 0; } }
+
+/* ============================================================================
+ * 2. COMBAT HUD — Antique Jade Bi + Flying-White Brush HP + Silk Map Scroll
+ * ============================================================================ */
+.hud-tl { position: absolute; left: 24px; top: 18px; display: flex; align-items: center; }
+.jade-bi-disc {
+  position: relative; z-index: 3; width: 86px; height: 86px; cursor: pointer;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.jade-bi-disc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.jade-bi-disc .k { position: relative; z-index: 2; font-family: var(--font-song); font-size: 10.5px; color: #b7dfd4; letter-spacing: 0.14em; }
+.jade-bi-disc .v { position: relative; z-index: 2; font-family: var(--font-calli); font-size: 34px; color: #f2d58c; line-height: 0.9; text-shadow: 0 2px 4px #000; }
+
+.hud-ink-mist {
+  margin-left: -20px; padding: 10px 30px 10px 30px;
+  background: radial-gradient(ellipse at 26% 50%, rgba(14, 20, 18, 0.80) 0%, rgba(14, 20, 18, 0.44) 64%, transparent 100%);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.hp-row { display: flex; align-items: center; gap: 12px; }
+.hp-txt { font-family: var(--font-song); font-size: 14.5px; font-weight: 600; color: #f0dfb8; text-shadow: 0 1px 6px #000; white-space: nowrap; }
+.hud-meta-row { display: flex; align-items: center; gap: 16px; font-family: var(--font-song); font-size: 13.5px; text-shadow: 0 1px 5px #000; }
+.shield-pill { display: inline-flex; align-items: center; gap: 6px; color: #9ce6d0; cursor: pointer; }
+.shield-dot { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #f2fff9, #54bfa8 60%, #1d4e47); box-shadow: 0 0 8px rgba(102, 206, 184, 0.85); }
+.shield-dot.off { background: rgba(130, 142, 134, 0.35); box-shadow: none; }
+.stone-pill { display: inline-flex; align-items: center; gap: 5px; color: #e8cc84; cursor: pointer; }
+/* Antique Gold-Cinnabar Annotation Slip (replaces neon mint mobile-game pill!) */
+.evo-lotus-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 3px 14px;
+  font-family: var(--font-song); font-size: 12px; color: #46150b; font-weight: 700; cursor: pointer;
+  animation: lotusPulse 2s ease-in-out infinite;
+}
+.evo-lotus-pill::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(90deg, #ecd086, #d4a042);
+  filter: url(#tornPaper);
+}
+.evo-lotus-pill > span { position: relative; z-index: 2; }
+@keyframes lotusPulse { 0%, 100% { filter: drop-shadow(0 0 6px rgba(232, 199, 118, 0.55)); } 50% { filter: drop-shadow(0 0 14px rgba(232, 199, 118, 0.95)); } }
+
+.hud-tc { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.tc-row { display: flex; align-items: center; gap: 14px; }
+.tc-clock { font-family: var(--font-calli); font-size: 42px; line-height: 1; color: #f4dfac; letter-spacing: 0.08em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.94), 0 0 20px rgba(218, 174, 88, 0.3); }
+.tc-wave-scrim {
+  margin-top: 2px; padding: 3px 34px;
+  font-family: var(--font-song); font-size: 13.5px; letter-spacing: 0.12em; color: #ede0be;
+  background: radial-gradient(ellipse at 50% 50%, rgba(16, 20, 18, 0.78) 0%, rgba(16, 20, 18, 0.4) 68%, transparent 100%);
+  text-shadow: 0 1px 5px #000;
+}
+.tc-toast {
+  margin-top: 8px; padding: 5px 38px;
+  font-family: var(--font-song); font-size: 12.5px; letter-spacing: 0.08em; color: #f0d692;
+  background: radial-gradient(ellipse at 50% 50%, rgba(28, 34, 30, 0.90) 0%, rgba(20, 26, 22, 0.58) 66%, transparent 100%);
+}
+
+/* Top-Right Miniature Antique Silk-Map Hanging Scroll (暗熟绢青绿舆图，去黑框 CAD 感!) */
+.hud-map-scroll { position: absolute; right: 20px; top: 8px; width: 262px; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.62)); }
+.hud-map-body {
+  position: relative; width: 220px; padding: 0 9px;
+  background-image: var(--tex-brocade-teal);
+  background-size: 144px 144px;
+}
+.hud-map-head {
+  height: 24px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-song); font-size: 11px; color: #e8cd8e; letter-spacing: 0.08em;
+}
+.hud-map-foot { height: 10px; }
+.hud-map-core {
+  padding: 5px 6px 4px; display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(ellipse at 50% 48%, rgba(44, 78, 72, 0.88) 0%, rgba(22, 46, 44, 0.92) 72%, rgba(14, 30, 30, 0.95) 100%);
+  box-shadow: 0 0 0 1.5px rgba(222, 198, 148, 0.52), inset 0 4px 10px rgba(0, 0, 0, 0.36);
+}
+
+/* Bottom-Left 6 Antique Jade Pendants on Braided Silk Cord (古雅重数印签，去西式 Lv.5) */
+.hud-gear-arc { position: absolute; left: 26px; bottom: 32px; display: flex; align-items: flex-end; gap: 10px; }
+.hud-arc-cord { position: absolute; left: -8px; right: -8px; bottom: 26px; height: 28px; pointer-events: none; z-index: 0; }
+.pendant-col { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.pendant-col:nth-child(2) { margin-bottom: 0; }
+.pendant-col:nth-child(3) { margin-bottom: 8px; }
+.pendant-col:nth-child(4) { margin-bottom: 13px; }
+.pendant-col:nth-child(6) { margin-bottom: 12px; }
+.pendant-col:nth-child(7) { margin-bottom: 6px; }
+.pendant-col:nth-child(8) { margin-bottom: 0; }
+.pendant-lv {
+  margin-top: -7px; z-index: 4; font-family: var(--font-song); font-size: 10.5px; font-weight: 600;
+  padding: 1px 7px; position: relative; color: #efe0be; text-shadow: 0 1px 3px #000; white-space: nowrap;
+}
+.pendant-lv::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(18, 30, 28, 0.92); filter: url(#tornPaper);
+}
+.pendant-lv.max { color: #f6d584; }
+.pendant-lv.evo { color: #7ae5cc; }
+.ruyi-sep { z-index: 2; margin: 0 4px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--font-song); font-size: 11px; color: #e8cc88; text-shadow: 0 1px 4px #000; }
+.hud-keys { position: absolute; right: 28px; bottom: 28px; font-family: var(--font-song); font-size: 13px; letter-spacing: 0.08em; color: rgba(240, 222, 186, 0.88); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.96); }
+.hud-exp-wrap { position: absolute; left: 32px; right: 32px; bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.hud-exp-track {
+  flex: 1; height: 4px; position: relative;
+  background: rgba(18, 22, 20, 0.78);
+}
+.hud-exp-fill {
+  height: 100%; width: 64%;
+  background: linear-gradient(90deg, #277867, #6cc9b2 82%, #f0e2be);
+  box-shadow: 0 0 10px rgba(108, 201, 178, 0.72);
+}
+.hud-exp-lbl { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-family: var(--font-song); font-size: 12px; letter-spacing: 0.1em; color: #daf2e8; text-shadow: 0 1px 5px #000; }
+
+/* ============================================================================
+ * 3. AUTHENTIC SONG XUANHE-STYLE HANDSCROLL (宋代宣和装手卷：极窄天地绫 + 左右隔水锦栏 + 骑缝印)
+ * ZERO four-sided Western picture frame!
+ * ============================================================================ */
+.scroll-assembly {
+  display: flex; align-items: stretch;
+  filter: drop-shadow(0 28px 58px rgba(0, 0, 0, 0.78));
+}
+.scroll-end-slot { flex-shrink: 0; display: flex; align-items: stretch; position: relative; z-index: 10; }
+/* Authentic Song Handscroll Mounting: ultra-thin 6px top/bottom silk piping + wide left/right Geshui brocade bands! */
+.scroll-silk-frame {
+  flex: 1; display: flex; align-items: stretch; position: relative;
+  padding: 6px 0;
+  background-image: var(--tex-brocade-teal);
+  background-size: 144px 144px;
+}
+.scroll-silk-frame.ochre { background-image: var(--tex-brocade-ochre); }
+
+/* Horizontal Lead-in & Trailing Brocade Geshui Panels (前隔水 / 后隔水锦栏) */
+.scroll-geshui {
+  position: relative; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background-image: var(--tex-brocade-teal);
+  background-size: 144px 144px;
+}
+.scroll-silk-frame.ochre .scroll-geshui { background-image: var(--tex-brocade-ochre); }
+.scroll-geshui.lead {
+  width: 44px;
+  /* Realistic tangent roll-out highlight & cast shadow emerging from left roller cylinder! */
+  box-shadow:
+    inset 14px 0 18px -4px rgba(0, 0, 0, 0.65),
+    inset 22px 0 8px -10px rgba(248, 224, 166, 0.20),
+    inset -2.5px 0 0 rgba(232, 212, 168, 0.74);
+}
+.scroll-geshui.trail {
+  width: 34px;
+  box-shadow:
+    inset -14px 0 18px -4px rgba(0, 0, 0, 0.65),
+    inset -22px 0 8px -10px rgba(248, 224, 166, 0.20),
+    inset 2.5px 0 0 rgba(232, 212, 168, 0.74);
+}
+.geshui-title {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-kai); font-size: 13px; letter-spacing: 0.34em;
+  color: rgba(236, 206, 138, 0.74); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Central Painting Core (澄心堂古宣画心 — fine 1.5px ivory silk fillet top & bottom, zero thick border!) */
+.scroll-painting-core {
+  flex: 1; position: relative;
+  box-shadow:
+    0 -1.5px 0 rgba(232, 212, 168, 0.66),
+    0 1.5px 0 rgba(232, 212, 168, 0.66),
+    inset 18px 0 24px -14px rgba(58, 34, 10, 0.36),
+    inset -18px 0 24px -14px rgba(58, 34, 10, 0.36);
+}
+
+/* Boss Imperial Decree Handscroll */
+.boss-decree-pos { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); }
+.boss-decree-unroll { display: flex; align-items: stretch; overflow: hidden; animation: unrollDecree 0.92s cubic-bezier(.16,.84,.24,1) both; }
+@keyframes unrollDecree { from { width: 0; opacity: 0.45; } to { width: 856px; opacity: 1; } }
+.boss-decree-paper {
+  min-width: 778px; padding: 26px 46px;
+  display: flex; align-items: center; justify-content: center; gap: 30px;
+}
+.boss-decree-title { font-family: var(--font-calli); font-size: 48px; letter-spacing: 0.14em; color: #54140d; white-space: nowrap; }
+.boss-decree-sub { font-family: var(--font-song); font-size: 13.5px; letter-spacing: 0.12em; color: #563e20; white-space: nowrap; }
+.seal-slam { animation: slamSeal 0.38s 0.78s cubic-bezier(.2,1.25,.3,1) both; }
+@keyframes slamSeal { from { opacity: 0; transform: scale(1.95) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-5deg); } }
+
+/* Boss Ornate Bronze-Inlaid Ruyi Ruler HP Bar (错金青铜如意镇尺血槽) */
+.boss-hp-bar { margin-top: 10px; display: flex; align-items: center; width: 548px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.68)); }
+.boss-hp-track {
+  flex: 1; height: 15px; background: #190e08; position: relative;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.85), 0 1.5px 0 rgba(218,178,100,0.78), 0 -1.5px 0 rgba(218,178,100,0.78);
+}
+.boss-hp-fill { height: 100%; width: 72%; background: linear-gradient(90deg, #6e1c11 0%, #bf4624 72%, #e8b566 100%); }
+.boss-hp-ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent 24.4%, rgba(232,196,118,0.5) 24.4%, rgba(232,196,118,0.5) 25%); }
+
+/* ============================================================================
+ * 4. UPGRADE CARDS — Museum Hanging Scrolls (零惊燕带挡字 / 零印章压字 / 挂绳严丝入环)
+ * ============================================================================ */
+.upgrade-stage { width: 1180px; display: flex; flex-direction: column; align-items: center; }
+.upgrade-head { text-align: center; margin-bottom: 10px; }
+.upgrade-head h2 {
+  font-family: var(--font-calli); font-size: 56px; letter-spacing: 0.24em; padding-left: 0.24em;
+  color: #f2d692; margin: 0; text-shadow: 0 3px 16px rgba(0,0,0,0.94), 0 0 26px rgba(214,168,82,0.3);
+}
+.upgrade-head p { font-family: var(--font-song); font-size: 14px; color: #e8d8b6; letter-spacing: 0.12em; margin: 4px 0 0; text-shadow: 0 2px 6px #000; }
+.scroll-trio { display: flex; align-items: flex-start; justify-content: center; gap: 48px; }
+.hanging-scroll {
+  position: relative; width: 296px; display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; transform-origin: top center;
+  transition: transform 0.28s cubic-bezier(.2,.84,.24,1), filter 0.24s ease;
+}
+.hanging-scroll.tilt-0 { transform: rotate(-2.4deg) translateY(14px); }
+.hanging-scroll.tilt-1 { transform: rotate(0.4deg) translateY(0); }
+.hanging-scroll.tilt-2 { transform: rotate(2.5deg) translateY(16px); }
+.hanging-scroll:hover { transform: rotate(0deg) translateY(-6px) scale(1.03); z-index: 6; }
+.hanging-scroll.selected { transform: rotate(0deg) translateY(-12px) scale(1.06); z-index: 8; filter: drop-shadow(0 0 28px rgba(232, 194, 108, 0.56)); }
+
+.hanging-silk-mount {
+  position: relative; width: 100%; padding: 0 14px;
+  background-image: var(--tex-brocade-teal);
+  background-size: 144px 144px;
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.62), inset 0 10px 14px rgba(0, 0, 0, 0.30), inset 0 -10px 14px rgba(0, 0, 0, 0.30);
+}
+.hanging-silk-mount.r-Common    { background-image: linear-gradient(180deg, rgba(92,88,76,0.62), rgba(58,55,46,0.74)), var(--tex-brocade-teal); }
+.hanging-silk-mount.r-Rare      { background-image: linear-gradient(180deg, rgba(32,74,102,0.62), rgba(18,44,64,0.74)), var(--tex-brocade-teal); }
+.hanging-silk-mount.r-Epic      { background-image: linear-gradient(180deg, rgba(78,46,100,0.62), rgba(46,26,64,0.74)), var(--tex-brocade-teal); }
+.hanging-silk-mount.r-Legendary { background-image: linear-gradient(180deg, rgba(136,94,24,0.60), rgba(86,56,12,0.74)), var(--tex-brocade-ochre); }
+
+/* Centered Sky-Head Plaque safely between twin Jingyan ribbons (96px..200px)! */
+.hs-sky-head {
+  height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.hs-sky-plaque {
+  padding: 2px 14px;
+  font-family: var(--font-kai); font-size: 15px; letter-spacing: 0.18em; color: #f6e6be;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  border-top: 1px solid rgba(232, 198, 120, 0.52);
+  border-bottom: 1px solid rgba(232, 198, 120, 0.52);
+}
+.hs-ground-foot { height: 26px; }
+
+/* Luminous Ivory-Gold Brocade Swallowtail Ribbons aligned directly under Top Rod rings (68px from edges) */
+.jingyan {
+  position: absolute; top: 0; width: 12px; height: 64px; z-index: 5; pointer-events: none;
+  background-image: var(--tex-brocade-ivory);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 80%, 0% 100%);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.42));
+  transform-origin: top center; animation: sway 5.4s ease-in-out infinite;
+}
+.jingyan.l { left: 66px; }
+.jingyan.r { right: 66px; animation-delay: 0.7s; }
+
+/* Recessed Painting Core with Dedicated Bottom Colophon Margin for Seals (零印章压字！) */
+.hs-painting-core {
+  position: relative; padding: 18px 14px 56px; min-height: 294px; text-align: center;
+  box-shadow:
+    0 0 0 2px rgba(232, 212, 168, 0.72),
+    0 0 0 3.5px rgba(28, 18, 8, 0.42),
+    inset 0 14px 20px -12px rgba(58, 34, 10, 0.34),
+    inset 0 -14px 20px -12px rgba(58, 34, 10, 0.34);
+}
+.hs-painting-core.legendary {
+  background-image: var(--gold-leaf), radial-gradient(ellipse at 50% 42%, rgba(248, 226, 168, 0.56), rgba(190, 142, 54, 0.24)), var(--tex-xuan);
+}
+/* Watercolor Ink-Mist Blend for Tradeoff Card (replaces ugly 138° PPT diagonal split!) */
+.hs-painting-core.tradeoff {
+  background-image:
+    radial-gradient(ellipse at 24% 18%, rgba(86, 146, 134, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse at 78% 82%, rgba(168, 62, 42, 0.24) 0%, transparent 64%),
+    var(--gold-leaf),
+    var(--tex-xuan);
+}
+.hs-title { font-family: var(--font-calli); font-size: 34px; margin: 10px 0 4px; color: var(--ink-black); letter-spacing: 0.08em; }
+.hs-mod-pos { font-family: var(--font-song); font-size: 17.5px; color: #155240; font-weight: 700; margin-top: 8px; }
+.hs-mod-neg { font-family: var(--font-song); font-size: 15px; color: #8e241a; font-weight: 700; margin-top: 4px; }
+.hs-note { font-family: var(--font-song); font-size: 12px; color: var(--ink-soft); margin-top: 10px; line-height: 1.55; }
+.hs-stamp { position: absolute; right: 12px; bottom: 10px; width: 40px; height: 40px; font-size: 14px; opacity: 0; transform: scale(1.75) rotate(-14deg); transition: all 0.2s cubic-bezier(.2,.9,.2,1.2); }
+.hanging-scroll.selected .hs-stamp { opacity: 1; transform: scale(1) rotate(-7deg); }
+
+/* ============================================================================
+ * 5. TAB FORGE — PHYSICALLY AUTHENTIC SONG WOODBLOCK CODEX (宋刻筒子页孤本)
+ * - Open flat on Indigo Song-Brocade Slipcase Pad (函套书垫 + 错金包角)
+ * - Centerfold spine binding ties + continuous Song Black-Mouth Double-Fishtail Banxin
+ * - Flipping 3D leaf elevated ABOVE centerfold gutter (z-index 42 > 16!)
+ * - Organic deckled paper edges + curved Bézier page curls + zero 1px dotted lines!
+ * ============================================================================ */
+.book-scene { position: relative; perspective: 2400px; width: 1220px; display: flex; align-items: center; justify-content: center; }
+
+.book-cover {
+  position: relative; width: 1148px; height: 704px;
+  padding: 20px 32px 24px 32px;
+  background-image: var(--tex-brocade-indigo);
+  background-size: 144px 144px;
+  border-radius: 6px;
+  box-shadow:
+    0 42px 96px rgba(0, 0, 0, 0.88),
+    inset 0 0 32px rgba(0, 0, 0, 0.56),
+    0 10px 0 #070e10;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.corner-guard {
+  position: absolute; width: 34px; height: 34px; pointer-events: none; z-index: 50;
+  background-image: var(--tex-brocade-ochre);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.45);
+}
+.cg-tl { left: 0; top: 0; clip-path: polygon(0 0, 100% 0, 0 100%); border-top-left-radius: 6px; }
+.cg-tr { right: 0; top: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); border-top-right-radius: 6px; }
+.cg-bl { left: 0; bottom: 0; clip-path: polygon(0 0, 0 100%, 100% 100%); border-bottom-left-radius: 6px; }
+.cg-br { right: 0; bottom: 0; clip-path: polygon(100% 0, 0 100%, 100% 100%); border-bottom-right-radius: 6px; }
+
+/* Organic Deckled Multi-Layer Paper Block Edges on BOTH Outer Fore-Edges */
+.deckled-edge { position: absolute; top: 20px; bottom: 24px; width: 18px; pointer-events: none; z-index: 12; }
+.deckled-edge.left { left: 15px; }
+.deckled-edge.right { right: 15px; }
+
+/* Curved 3D Open-Spread Bamboo Paper Surfaces */
+.book-leaf-left-bg {
+  background-image:
+    linear-gradient(90deg,
+      rgba(104, 64, 22, 0.16) 0%,
+      rgba(255, 248, 224, 0.18) 28%,
+      rgba(255, 250, 230, 0.22) 56%,
+      rgba(104, 62, 18, 0.08) 86%,
+      rgba(48, 24, 6, 0.38) 100%),
+    var(--tex-book);
+  background-size: 100% 100%, 540px 640px;
+  color: var(--ink-black);
+}
+.book-leaf-right-bg {
+  background-image:
+    linear-gradient(90deg,
+      rgba(48, 24, 6, 0.38) 0%,
+      rgba(104, 62, 18, 0.08) 14%,
+      rgba(255, 250, 230, 0.22) 44%,
+      rgba(255, 248, 224, 0.18) 72%,
+      rgba(104, 64, 22, 0.16) 100%),
+    var(--tex-book);
+  background-size: 100% 100%, 540px 640px;
+  color: var(--ink-black);
+}
+
+.book-page-left {
+  position: relative; border-radius: 2px 0 0 2px; padding: 18px 26px 16px 20px;
+  box-shadow: 0 3px 0 #d0b27c, 0 6px 0 #b28e54, 0 9px 0 #926d38;
+  overflow: hidden;
+}
+.book-right-stack { position: relative; }
+.book-page-right {
+  position: absolute; inset: 0; border-radius: 0 2px 2px 0; padding: 18px 20px 16px 26px;
+  box-shadow: 0 3px 0 #d0b27c, 0 6px 0 #b28e54, 0 9px 0 #926d38;
+  overflow: hidden;
+}
+
+/* Reverse-Side Ink Bleed-Through (subtle classical script) */
+.ink-bleed-bg {
+  position: absolute; inset: 40px; pointer-events: none; z-index: 0;
+  writing-mode: vertical-rl; font-family: var(--font-calli); font-size: 44px; line-height: 1.85;
+  color: rgba(44, 30, 14, 0.048); transform: scaleX(-1); letter-spacing: 0.34em; overflow: hidden;
+}
+
+/* Authentic Song Black-Mouth Double-Fishtail Centerfold Banxin (z-index 16 — cleanly BELOW 3D flipping page!) */
+.book-gutter {
+  position: absolute; left: 50%; top: 20px; bottom: 24px; width: 38px; transform: translateX(-50%);
+  z-index: 16; pointer-events: none;
+  background: linear-gradient(90deg, rgba(46, 24, 6, 0.0) 0%, rgba(46, 24, 6, 0.16) 36%, rgba(28, 14, 4, 0.34) 50%, rgba(46, 24, 6, 0.16) 64%, rgba(46, 24, 6, 0.0) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 20px 0;
+}
+.book-gutter svg.banxin-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spine-banxin {
+  position: relative; z-index: 2;
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-song); font-weight: 600; font-size: 11px; letter-spacing: 0.28em;
+  color: #24190d; background: rgba(238, 222, 186, 0.68); padding: 6px 2px;
+}
+
+.book-cover.is-flipping .spine-banxin { opacity: 0; transition: opacity 0.12s ease; }
+
+/* Sweeping Cast Shadows on BOTH Left & Right Pages during 3D Flip (origin pinned strictly to spine!) */
+.turn-cast-shadow {
+  position: absolute; inset: 0; pointer-events: none; z-index: 22; opacity: 0;
+  background: linear-gradient(90deg, rgba(22, 10, 2, 0.62) 0%, rgba(22, 10, 2, 0.22) 38%, transparent 74%);
+  transform-origin: left center;
+}
+.turn-cast-shadow.left-side {
+  background: linear-gradient(270deg, rgba(22, 10, 2, 0.54) 0%, rgba(22, 10, 2, 0.18) 38%, transparent 74%);
+  transform-origin: right center;
+}
+.turn-cast-shadow.sweeping-fwd { animation: shadowFwd 0.72s ease both; }
+.turn-cast-shadow.sweeping-bwd { animation: shadowBwd 0.72s ease both; }
+.turn-cast-shadow.left-side.sweeping-left-fwd { animation: shadowLeftFwd 0.72s ease both; }
+.turn-cast-shadow.left-side.sweeping-left-bwd { animation: shadowLeftBwd 0.72s ease both; }
+@keyframes shadowFwd { 0% { opacity: 0.88; transform: scaleX(1.1); } 100% { opacity: 0; transform: scaleX(0.08); } }
+@keyframes shadowBwd { 0% { opacity: 0; transform: scaleX(0.08); } 55% { opacity: 0.76; } 100% { opacity: 0; transform: scaleX(1.05); } }
+@keyframes shadowLeftFwd { 0% { opacity: 0; transform: scaleX(0.08); } 52% { opacity: 0.72; transform: scaleX(0.85); } 100% { opacity: 0; transform: scaleX(1.05); } }
+@keyframes shadowLeftBwd { 0% { opacity: 0.82; transform: scaleX(1.05); } 100% { opacity: 0; transform: scaleX(0.08); } }
+
+/* Elevated 3D Turning Leaf at .book-cover level (z-index 42 — NEVER pierced by center gutter!) */
+.flip-leaf {
+  position: absolute; left: 50%; top: 20px; width: calc(50% - 32px); height: calc(100% - 44px);
+  transform-origin: left center; transform-style: preserve-3d;
+  z-index: 42; pointer-events: none; display: none;
+}
+.flip-leaf.turning { display: block; }
+.flip-leaf-front, .flip-leaf-back {
+  position: absolute; inset: 0; padding: 18px 20px 16px 26px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 0 2px 2px 0; overflow: hidden;
+}
+.flip-leaf-front::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(36,18,4,0.38) 0%, transparent 24%, rgba(255,248,224,0.38) 52%, rgba(44,22,6,0.24) 100%);
+}
+.flip-leaf-back {
+  transform: rotateY(180deg);
+  box-shadow: inset -28px 0 38px rgba(58, 30, 8, 0.36), -18px 0 42px rgba(0, 0, 0, 0.44);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.flip-leaf-back .ghost-ink {
+  writing-mode: vertical-rl; font-family: var(--font-calli); font-size: 64px;
+  color: rgba(44, 30, 14, 0.14); letter-spacing: 0.34em; transform: scaleX(-1);
+}
+@keyframes turnForward {
+  0%   { transform: rotateY(0deg); }
+  46%  { transform: rotateY(-88deg) skewY(-2deg); }
+  100% { transform: rotateY(-180deg); }
+}
+@keyframes turnBackward {
+  0%   { transform: rotateY(-180deg); }
+  54%  { transform: rotateY(-92deg) skewY(2deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+/* Curved Bézier Cone Page-Curl Corners (悬停平滑掀角，露出下页乌丝栏一角！) */
+.page-curl-corner {
+  position: absolute; bottom: 0; width: 60px; height: 60px; border: none; cursor: pointer; z-index: 24; padding: 0;
+  background: transparent; overflow: visible;
+  transition: width 0.24s cubic-bezier(.2,.8,.2,1), height 0.24s cubic-bezier(.2,.8,.2,1);
+}
+.page-curl-corner.right { right: 0; }
+.page-curl-corner.left { left: 0; }
+.page-curl-corner:hover { width: 88px; height: 88px; }
+.curl-hint {
+  position: absolute; bottom: 7px; font-family: var(--font-song); font-size: 10px; font-weight: 600;
+  color: rgba(84, 48, 14, 0.82); pointer-events: none;
+}
+.page-curl-corner.right .curl-hint { right: 8px; }
+.page-curl-corner.left .curl-hint { left: 8px; }
+
+/* Woodblock Content Frame with Generous Margins (zero text touching frame or curled corner!) */
+.woodblock-host { position: relative; width: 100%; height: 100%; padding: 22px 24px 26px; }
+.woodblock-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.woodblock-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
+
+.page-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 6px; margin-bottom: 6px; position: relative; }
+.page-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, rgba(40,28,16,0.82), rgba(40,28,16,0.45) 78%, transparent); filter: url(#inkRough); }
+.page-head h2 { font-family: var(--font-calli); font-size: 33px; margin: 0; letter-spacing: 0.14em; color: var(--ink-black); }
+.page-head .folio { font-family: var(--font-song); font-size: 11.5px; color: var(--ink-soft); letter-spacing: 0.14em; }
+
+/* Clean Cinnabar Top Marginalia (朱砂天头眉批 — crisp above woodblock line!) */
+.marginalia-note {
+  position: absolute; right: 24px; top: 3px; pointer-events: none; z-index: 4;
+  font-family: var(--font-kai); font-size: 12.5px; color: rgba(148, 36, 26, 0.78); letter-spacing: 0.12em;
+}
+.zhusha-dot {
+  display: inline-block; width: 6.5px; height: 6.5px; border-radius: 50%;
+  border: 1.5px solid var(--ink-cinnabar); margin-right: 4px; flex-shrink: 0;
+}
+.stat-sec-head { font-family: var(--font-song); font-size: 12.5px; color: var(--ink-cinnabar); letter-spacing: 0.22em; margin: 7px 0 2px; display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.stat-sec-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148,38,28,0.42), transparent); }
+
+/* Song Woodblock Ink Hairline Rows (ZERO 1px dotted modern web lines!) */
+.book-stat-row {
+  display: flex; align-items: center; gap: 9px; padding: 3.8px 4px; position: relative;
+  font-family: var(--font-song); font-size: 13.5px; color: var(--ink-black);
+}
+.book-stat-row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(96, 62, 24, 0.34), rgba(96, 62, 24, 0.18) 84%, transparent);
+}
+.book-stat-row .v { margin-left: auto; font-weight: 700; color: #1b3832; }
+.book-purse {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0 2px 36px; border-top: 1px solid rgba(96, 62, 24, 0.44);
+  font-family: var(--font-song); font-size: 14px; color: #56340e;
+}
+
+.book-evo-banner {
+  position: relative; padding: 7px 12px; margin-bottom: 6px;
+}
+.book-evo-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(90deg, rgba(36, 128, 114, 0.14), rgba(206, 158, 66, 0.26), rgba(36, 128, 114, 0.12));
+  filter: url(#tornPaper);
+}
+.book-evo-banner > * { position: relative; z-index: 2; }
+.book-gear-row { display: flex; align-items: center; gap: 9px; padding: 5px 3px; position: relative; }
+.book-gear-row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(96, 62, 24, 0.32), rgba(96, 62, 24, 0.16) 86%, transparent);
+}
+.book-gear-row.evo { background: linear-gradient(90deg, rgba(36, 128, 114, 0.14), rgba(206, 158, 66, 0.10), transparent); }
+.lotus-pips { display: inline-flex; gap: 3px; align-items: center; }
+.lotus-pip { width: 6.5px; height: 6.5px; transform: rotate(45deg); border: 1px solid #84591a; }
+.lotus-pip.on { background: #b27a1f; border-color: #543406; }
+.p-tag { font-family: var(--font-song); font-size: 10.5px; color: var(--ink-soft); }
+.p-tag.owned { color: #16594a; font-weight: 700; }
+.p-tag.ready { color: #864d08; font-weight: 700; background: rgba(232, 194, 108, 0.44); padding: 0 3px; }
+.book-foot-note {
+  font-family: var(--font-song); font-size: 11.5px; color: var(--ink-cinnabar);
+  margin-top: auto; padding: 6px 46px 2px 2px; line-height: 1.45;
+}
+
+/* Song《宣和博古图》Continuous Woodblock Ink-Grid Atlas (NO gap:6px web cards!) */
+.codex-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 6px;
+  border-top: 1.4px solid rgba(48, 34, 18, 0.56);
+  border-left: 1.4px solid rgba(48, 34, 18, 0.56);
+}
+.codex-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 7px;
+  position: relative;
+  border-right: 1px solid rgba(48, 34, 18, 0.44);
+  border-bottom: 1px solid rgba(48, 34, 18, 0.44);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 248, 228, 0.20), transparent 72%);
+}
+.codex-cell.owned-cell { background: radial-gradient(circle at 50% 42%, rgba(36, 118, 102, 0.14), transparent 74%); }
+.codex-cell .cn { font-family: var(--font-song); font-weight: 600; font-size: 11.5px; color: var(--ink-black); white-space: nowrap; }
+.codex-cell .ce { font-family: var(--font-song); font-size: 9.5px; color: var(--ink-soft); white-space: nowrap; }
+.codex-owned-seal {
+  position: absolute; right: 4px; top: 4px; width: 15px; height: 15px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-song); font-size: 9.5px; font-weight: 700; color: #f6e8cc;
+  background: #96261c; border-radius: 2px;
+}
+
+/* Worn Silk-Paper Edge Bookmark Tabs (Filter ONLY on ::before — crisp vertical glyphs!) */
+.book-tabs { position: absolute; right: -48px; top: 44px; display: flex; flex-direction: column; gap: 12px; z-index: 48; }
+.book-tab-wrap { filter: drop-shadow(4px 5px 8px rgba(0, 0, 0, 0.56)); transition: transform 0.16s ease; }
+.book-tab-wrap:hover { transform: translateX(6px); }
+.book-tab-wrap.active { transform: translateX(10px); }
+.book-tab {
+  position: relative; writing-mode: vertical-rl; text-orientation: upright; border: none; cursor: pointer; background: transparent;
+  font-family: var(--font-kai); font-size: 15px; letter-spacing: 0.22em;
+  padding: 13px 11px 13px 14px; color: #f0e2c2;
+}
+.book-tab::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background-image: var(--tex-brocade-teal);
+  clip-path: polygon(0% 0%, 100% 4%, 93% 50%, 100% 96%, 0% 100%);
+  filter: url(#tornPaper);
+}
+.book-tab > span { position: relative; z-index: 2; }
+.book-tab-wrap.active .book-tab::before { background-image: linear-gradient(90deg, #842219, #a63024); }
+.book-tab-wrap.close-tab { margin-top: 22px; }
+.book-tab-wrap.close-tab .book-tab::before { background-image: var(--tex-brocade-ochre); }
+
+/* ============================================================================
+ * 6. CHEST & 7. MERCHANT — Xuanhe Handscrolls + Tang/Song Lotus Mirrors
+ * ============================================================================ */
+.curio-paper { padding: 24px 32px 22px; text-align: center; }
+.curio-title { font-family: var(--font-calli); font-size: 44px; letter-spacing: 0.16em; margin: 0; color: var(--ink-black); }
+.curio-sub { font-family: var(--font-song); font-size: 13px; color: var(--ink-soft); margin: 4px 0 18px; }
+.curio-row-3 { display: flex; justify-content: center; gap: 42px; }
+.curio-row-5 { display: flex; justify-content: center; gap: 18px; align-items: flex-end; }
+.moon-item { width: 244px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.18s ease; }
+.moon-item.compact { width: 176px; }
+.moon-item:hover { transform: translateY(-6px); }
+.moon-item.sold { opacity: 0.36; pointer-events: none; }
+.moon-niche { position: relative; width: 124px; height: 124px; display: flex; align-items: center; justify-content: center; }
+.moon-niche svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.moon-niche .ico-host { position: relative; z-index: 2; }
+
+.wood-price-tag {
+  position: absolute; right: -14px; bottom: -4px; z-index: 4;
+  writing-mode: vertical-rl; font-family: var(--font-song); font-size: 11px; font-weight: 700;
+  padding: 9px 5px 7px; color: #f2e2be;
+  background: linear-gradient(180deg, #86241a, #5c1610);
+  clip-path: polygon(22% 0%, 78% 0%, 100% 14%, 100% 100%, 0% 100%, 0% 14%);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+.wood-price-tag::before {
+  content: ""; position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+  width: 3.5px; height: 3.5px; border-radius: 50%; background: #e8c87a;
+}
+.offer-drawer {
+  position: relative; margin-top: 14px; padding: 12px 18px;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.offer-drawer::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(90deg, rgba(36, 128, 114, 0.14), rgba(206, 158, 66, 0.24), rgba(36, 128, 114, 0.14));
+  filter: url(#tornPaper);
+}
+.offer-drawer > * { position: relative; z-index: 2; }
+
+/* Merchant Sagging Braided Hemp Cord Anchored to Twin Bronze Rings */
+.sell-rope-wrap { position: relative; margin-top: 18px; padding-top: 22px; }
+.sell-rope-svg { position: absolute; left: 2%; top: 0; width: 96%; height: 26px; pointer-events: none; }
+.sell-rope { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 2; }
+.rope-tag {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  background-image: linear-gradient(180deg, rgba(232, 208, 162, 0.88), rgba(196, 158, 98, 0.92)), var(--tex-xuan);
+  box-shadow: 0 4px 8px rgba(32, 18, 6, 0.30);
+  clip-path: polygon(8% 0%, 92% 0%, 100% 18%, 100% 100%, 0% 100%, 0% 18%);
+  font-family: var(--font-song); font-size: 11.5px; color: var(--ink-black);
+  cursor: pointer; transform-origin: top center; transition: transform 0.16s ease;
+}
+.rope-tag::before { content: ""; position: absolute; top: -15px; left: 50%; width: 1.4px; height: 15px; background: #754d1e; }
+.rope-tag:hover { transform: rotate(-4deg) translateY(2px); color: var(--ink-cinnabar); }
+
+/* ============================================================================
+ * 8. PAUSE — Carved Antique Celadon-Jade Ruyi Pendant (嵌金丝玉铭格 — 零玉贴黄纸!)
+ * ============================================================================ */
+.pause-hanging { display: flex; flex-direction: column; align-items: center; }
+.pause-jade-plaque {
+  position: relative; width: 396px; height: 472px;
+  filter: drop-shadow(0 28px 56px rgba(0, 0, 0, 0.78));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 58px 58px 54px;
+}
+.pause-jade-plaque > svg.relief-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.pause-content { position: relative; z-index: 2; width: 100%; text-align: center; }
+.pause-content h2 { font-family: var(--font-calli); font-size: 48px; letter-spacing: 0.24em; padding-left: 0.24em; color: #f0d490; margin: 0 0 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.74); }
+
+/* Gold-Inlaid Carved Jade Inscription Buttons (嵌金丝玉铭格，与青玉牌浑然一体！) */
+.jade-inlay-btn {
+  position: relative; width: 248px; border: none; cursor: pointer; background: transparent;
+  padding: 11px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: var(--font-kai); font-size: 16.5px; letter-spacing: 0.16em; color: #f0dfb8;
+  white-space: nowrap; transition: transform 0.16s ease, filter 0.16s ease;
+}
+.jade-inlay-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(36, 72, 66, 0.72), rgba(16, 36, 35, 0.88));
+  box-shadow: inset 0 0 0 1.2px rgba(218, 178, 100, 0.56), inset 0 2px 8px rgba(0, 0, 0, 0.45);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.jade-inlay-btn.primary { color: #f8e4a8; font-size: 19px; }
+.jade-inlay-btn.primary::before {
+  background: linear-gradient(180deg, rgba(166, 118, 40, 0.62), rgba(92, 58, 14, 0.84));
+  box-shadow: inset 0 0 0 1.6px rgba(244, 210, 128, 0.88), inset 0 0 16px rgba(244, 206, 112, 0.24);
+}
+.jade-inlay-btn > * { position: relative; z-index: 2; }
+.jade-inlay-btn:hover { transform: translateY(-2px); filter: drop-shadow(0 0 12px rgba(232, 194, 108, 0.5)); }
+
+/* ============================================================================
+ * 9. SETTLEMENT — Palace Museum Colophon Handscroll (山水题跋手卷终卷)
+ * ============================================================================ */
+.settle-paper {
+  position: relative; width: 760px; padding: 34px 44px 32px;
+  display: flex; gap: 34px; align-items: center;
+}
+.settle-left { flex: 1; text-align: left; }
+.settle-vert-head {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding-left: 28px; position: relative;
+}
+.settle-vert-head::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(102, 68, 26, 0.56) 15%, rgba(102, 68, 26, 0.56) 85%, transparent);
+  filter: url(#inkRough);
+}
+.settle-calli { writing-mode: vertical-rl; text-orientation: upright; font-family: var(--font-calli); font-size: 66px; line-height: 1.02; letter-spacing: 0.14em; margin: 0; }
+.settle-calli.win { color: #6e1810; }
+.settle-calli.lose { color: #223c3b; }
+.settle-meta {
+  display: flex; justify-content: space-between; padding: 7px 0; position: relative;
+  font-family: var(--font-song); font-size: 14px;
+}
+.settle-meta::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(96, 62, 24, 0.42), rgba(96, 62, 24, 0.18) 88%, transparent);
+}
+.settle-gear-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+/* Antique Vermilion-Ringed Jade Medallion Seals on Xuan Colophon (replaces 6 black RPG boxes!) */
+.settle-gear-medallion {
+  position: relative; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+}
+.settle-gear-medallion svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.settle-gear-medallion .ico-host { position: relative; z-index: 2; }
+
+.studio-note { width: min(1440px, calc(100vw - 28px)); margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #9c927e; }
+.studio-note b { color: var(--bronze-hi); font-weight: 500; }
